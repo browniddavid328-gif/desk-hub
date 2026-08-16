@@ -1,0 +1,22 @@
+# Arduino / PlatformIO 构建产物
+build/
+*.o
+*.elf
+*.bin
+*.map
+
+# 库（用 Arduino 库管理器安装，不提交）
+libraries/
+
+# 编辑器
+.vscode/
+.idea/
+
+# PC 桥接运行数据与日志
+data/
+*.log
+*.pid
+
+# Windows
+Thumbs.db
+Desktop.ini
