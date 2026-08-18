@@ -43,6 +43,7 @@ DHTesp dht;
 #define MODE_SCREEN 1   // 📊 副屏
 #define MODE_TEMP   2   // 🌡️ 温度
 int mode = MODE_PET;
+bool petEntry = true;   // 进入桌宠模式时先画 WiFi 信息页（防黑屏）
 
 // 按键消抖
 unsigned long lastBtnTime = 0;
@@ -1054,6 +1055,21 @@ void routeNotFound() { server.send(404, "text/plain", "not found"); }
 
 // 🐾 模式 0：桌宠
 void drawPet() {
+  if (petEntry) {                              // 刚切到桌宠模式：先画 WiFi 信息页
+    petEntry = false;
+    tft.fillScreen(C_DARKBG);
+    tft.fillRect(0, 0, DISP_W, 4, C_ORANGE);
+    tft.setTextColor(C_WHITE);  tft.setTextSize(2);
+    tft.setCursor(12, 16);  tft.print("WiFi: ClaWD-Mochi");
+    tft.setTextColor(C_MUTED);  tft.setTextSize(1);
+    tft.setCursor(12, 44);  tft.print("password: clawd1234");
+    tft.setTextColor(C_WHITE);  tft.setTextSize(2);
+    tft.setCursor(12, 68);  tft.print("Open browser:");
+    tft.setTextColor(C_ORANGE); tft.setTextSize(2);
+    tft.setCursor(12, 94);  tft.print("192.168.4.1");
+    tft.setTextColor(C_MUTED);  tft.setTextSize(1);
+    tft.setCursor(12, 124); tft.print("press any button to start");
+  }
   server.handleClient();   // 桌宠核心：处理网页请求，动画由网页指令触发
 }
 
@@ -1199,6 +1215,7 @@ void checkButton() {
       lastBtnTime = millis();
       mode++;                                           // 切下一个
       if (mode > MODE_TEMP) mode = MODE_PET;            // 到头循环
+      if (mode == MODE_PET) petEntry = true;            // 切回桌宠：重画 WiFi 信息页
       tft.fillScreen(DARK);                             // 清屏防残留
       Serial.print("mode="); Serial.println(mode);
     }
@@ -1223,7 +1240,7 @@ void petSetup() {
 
   // ── Start WiFi ─────────────────────────────────────────────
   WiFi.mode(WIFI_AP);
-  WiFi.setTxPower(WIFI_POWER_5dBm);   // 发射功率降到 5dBm，射频更稳（测试）
+  WiFi.setTxPower(WIFI_POWER_11dBm);   // S3 用 11dBm（5dBm 是 C3 老板的降频方案，S3 用会弱到连不上）
   WiFi.softAP(AP_SSID, AP_PASS);
 
   // ── WiFi info screen (stays until first web request) ───────
