@@ -1044,7 +1044,11 @@ void routeState() {
   j += "}";
   server.send(200, "application/json", j);
 }
-
+void routeTemp(){
+  char buf[64];
+  snprintf(buf,sizeof(buf),"{\"temp\":%.1f,\"hum\":%.1f}",roomTemp, roomHum);
+  server.send(200,"text/plain",buf);
+}
 void routeNotFound() { server.send(404, "text/plain", "not found"); }
 
 // ═════════════════════════════════════════════════════════════
@@ -1268,6 +1272,7 @@ void petSetup() {
   server.on("/draw/stroke", HTTP_GET, routeDrawStroke);
   server.on("/backlight",   HTTP_GET, routeBacklight);
   server.on("/state",       HTTP_GET, routeState);
+  server.on("/temp",HTTP_GET,routeTemp);
   server.onNotFound(routeNotFound);
   server.begin();
 
@@ -1285,6 +1290,7 @@ void setup() {
 
   SPI.begin(8, -1, 10, TFT_CS);      // SCK=8, MOSI=10
   tft.init(240, 240);
+  tft.setSPISpeed(40000000);         // 屏幕通信提速到 40MHz（防重画闪烁，原版副屏就有这行）
   tft.setRotation(1);
 
   dht.setup(DHT_PIN, DHTesp::DHT22);
